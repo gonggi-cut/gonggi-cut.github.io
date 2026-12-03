@@ -69,6 +69,34 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px
 body.cmpmode #input{display:none}body.cmpmode main{grid-template-columns:1fr}
 @media(max-width:600px){#cmpView .cnrow b{min-width:100%}}
 #goRes{position:fixed;right:14px;bottom:16px;z-index:50;padding:10px 16px;border:0;border-radius:24px;background:#1e3a8a;color:#fff;font:inherit;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.3);cursor:pointer}
+
+.mini{margin-top:3px;font-size:12px;color:#475569}.mini>summary{cursor:pointer;color:#2563eb;list-style:none;font-size:12px}.mini>summary::-webkit-details-marker{display:none}.mini>summary::after{content:' ▾'}.mini[open]>summary::after{content:' ▴'}.mini div{margin-top:2px;line-height:1.45}.pl{font-size:12px}
+.spmore{margin-top:6px}.spmore>summary{cursor:pointer;color:#2563eb;font-weight:700;font-size:13px;padding:6px 0;list-style:none}.spmore>summary::-webkit-details-marker{display:none}.spmore>summary::after{content:' ▾'}.spmore[open]>summary::after{content:' ▴'}
+@media(max-width:700px){
+table.hist,table.hist tbody{display:block;width:100%}table.hist thead{display:none}
+table.hist tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+table.hist td{display:block;border:0;padding:0;min-width:0;background:none!important}
+table.hist td.empty{display:none}
+table.hist .c-h{grid-column:1/3;grid-row:1;font-weight:800;font-size:16px;color:#111827!important;align-self:center}
+table.hist .c-h .mute{display:block;font-weight:400;font-size:11px}
+table.hist .c-jd{display:contents}
+table.hist .c-jd>.chip{grid-column:3;grid-row:1;justify-self:end;align-self:start;font-size:13px;padding:5px 14px;margin:0;font-weight:700}
+table.hist .c-jd>.why{grid-column:1/-1;grid-row:3}
+table.hist .c-my,table.hist .c-cut,table.hist .c-pil{background:#f8fafc!important;border-radius:8px;padding:7px 8px;font-size:13px;grid-row:2}
+table.hist .c-my::before,table.hist .c-cut::before,table.hist .c-pil::before{display:block;font-size:11px;color:#64748b;margin-bottom:2px}
+table.hist .c-my{grid-column:1}table.hist .c-my::before{content:'내 점수'}
+table.hist .c-cut{grid-column:2}table.hist .c-cut::before{content:'서류컷'}
+table.hist .c-pil{grid-column:3}table.hist .c-pil::before{content:'필기컷'}
+table.hist .c-my .score{font-size:17px}
+table.hist .c-cut>b{font-size:15px}
+table.hist .c-x{grid-column:1/-1;grid-row:4;display:flex;gap:8px;flex-wrap:wrap}
+table.hist .c-x .xbtn{flex:1 1 0;min-width:0;margin:0;font-size:12px;padding:8px 6px;white-space:nowrap}
+table.hist tr.rgr .c-cut{grid-column:1/-1}table.hist tr.rgr .c-my{grid-column:1;grid-row:3}table.hist tr.rgr .c-pil{grid-column:2/4;grid-row:3}
+table.hist tr.rgr .c-jd{display:block;grid-column:1/-1;grid-row:4}table.hist tr.rgr .c-jd>.chip{grid-column:auto;grid-row:auto;justify-self:auto}table.hist tr.rgr .c-x{grid-row:5}table.hist tr.rgr .c-h{grid-column:1/-1}
+table.hist tr.nhr{background:#f8fafc;padding:10px 12px}table.hist tr.nhr .c-h{grid-column:1/-1;font-size:14px;color:#475569!important}
+table.hist tr.nhr .c-msg{grid-column:1/-1;grid-row:2;font-size:13px}table.hist tr.nhr .c-msg>div.mute{display:none}table.hist tr.nhr .c-x{grid-row:3}
+table.hist tr.xrow{display:block;border:0;padding:0;margin:-4px 0 10px;background:none}table.hist tr.xrow td{display:block}
+}
 .srcb,.srcbox{display:none!important}
 </style></head><body>
 <header><h1>공기업 기계직 서류 합격 가능성 계산기</h1></header>
@@ -1443,8 +1471,15 @@ function confPlain(id,c){ if(CONFP[id]) return CONFP[id]; let s=String(c||''); c
 function specCard(id){ const S=SPEC[id]; if(!S) return '<div class="spec"><div class="tot">이 회사의 서류 배점 요약 자료 없음</div><div class="cf">공고에 배점표가 없거나 확인하지 못했습니다.</div></div>';
   const acc=ACC[id], k=KO[id]; const r=(a,b)=>b?`<div class="sr"><div class="sk">${a}</div><div class="sv">${b}</div></div>`:'';
   const g=acc?`<details><summary>${acc.length}종 인정 (펼치기)</summary>${acc.map(x=>x+'기사').join(' · ')}</details>`:'인정 목록 미확인 — 기본 6종(일반기계·건설기계설비·공조냉동·산업안전·에너지관리·기계설계)만 반영';
-  return `<div class="spec"><div class="tot">${S.tot}</div>${r('어학',S.lang+' · '+S.min)}${r('스피킹',S.spk)}${r('자격증',S.cert)}${r('한국어',k?(k.txt+(k.est?' (점수는 추정)':'')):'해당 항목 없음 또는 미확인 (기본: 국어능력인증 3급↑·KBS 3+↑·실글 준2↑)')}${r('기사 인정',g)}${r('가점(서류)',(GAJSRC[id]?GAJSRC[id]+' — 내 스펙에 입력하면 점수에 더해요':'서류 단계 가점은 공고에서 확인하지 못했어요 — 입력해도 반영하지 않아요')+(HQ[id]?` · 본사 ${HQ[id]} (이전지역인재 기준)`:''))}${S.uniq&&S.uniq.length?`<div class="uq">이 회사만 다른 점: ${S.uniq.join(' / ')}</div>`:''}${chgHtml(id)}<div class="cf">📄 <b>이 배점 정보의 근거</b> — ${confPlain(id,S.conf)}</div></div>`; }
-function detailHtml(cid){ const cur=cid; const u=U(), c=COMP[cur];
+  return `<div class="spec"><div class="tot">${S.tot}</div>${r('어학',S.lang+' · '+S.min)}${r('자격증',S.cert)}<details class="spmore"><summary>자세히 보기 (스피킹·한국어·기사 인정·가점·근거)</summary>${r('스피킹',S.spk)}${r('한국어',k?(k.txt+(k.est?' (점수는 추정)':'')):'해당 항목 없음 또는 미확인 (기본: 국어능력인증 3급↑·KBS 3+↑·실글 준2↑)')}${r('기사 인정',g)}${r('가점(서류)',(GAJSRC[id]?GAJSRC[id]+' — 내 스펙에 입력하면 점수에 더해요':'서류 단계 가점은 공고에서 확인하지 못했어요 — 입력해도 반영하지 않아요')+(HQ[id]?` · 본사 ${HQ[id]} (이전지역인재 기준)`:''))}${S.uniq&&S.uniq.length?`<div class="uq">이 회사만 다른 점: ${S.uniq.join(' / ')}</div>`:''}${chgHtml(id)}<div class="cf">📄 <b>이 배점 정보의 근거</b> — ${confPlain(id,S.conf)}</div></details></div>`; }
+function tagHist(html){ const t=document.createElement('template'); t.innerHTML=html;
+  t.content.querySelectorAll('table.hist').forEach(tb=>{ tb.querySelectorAll('tbody>tr').forEach(tr=>{ const td=[...tr.children];
+    if(tr.classList.contains('nhr')){ ['c-h','c-msg','c-pil','c-x'].forEach((c,i)=>td[i]&&td[i].classList.add(c)); }
+    else { if(td[3]&&td[3].querySelector('.rl')) tr.classList.add('rgr'); ['c-h','c-cut','c-my','c-jd','c-pil','c-x'].forEach((c,i)=>td[i]&&td[i].classList.add(c)); }
+    td.forEach(x=>{ if(/^c-(cut|pil|my)$/.test(x.className.split(' ').find(k=>/^c-/.test(k))||'')&&x.textContent.trim()==='-') x.classList.add('empty'); }); }); });
+  return t.innerHTML; }
+function detailHtml(cid){ return tagHist(detailHtml0(cid)); }
+function detailHtml0(cid){ const cur=cid; const u=U(), c=COMP[cur];
   const NHT=h=>{ const a=(typeof NOHIRE!=='undefined'&&NOHIRE[cur]||{})[h]||(typeof NOPOST!=='undefined'&&NOPOST[cur]||{})[h]; if(a) return a; const n=(NOTICE[cur]||{})[h]; if(n&&n.mh==='no') return '이 시기 공고에는 일반 기계직 모집이 없었습니다'+(n.cn?' — '+n.cn:''); if(n&&n.mh==='exp') return '이 시기 공고의 기계는 경력직만 모집했습니다'; return null; };
   const sl=slots(cur).filter(s=>s.h).map(s=>Object.assign({},s));
   sl.forEach(s=>{ if(NHT(s.h)) s.nh=NHT(s.h); else { const x=judgeX(cur,s.h,u); if(x.j==='none'&&x.conf) s.nh=x.why; } });
@@ -1470,13 +1505,13 @@ function detailHtml(cid){ const cur=cid; const u=U(), c=COMP[cur];
       return `<tr><td>${s.label}${OX}</td><td>${dc}${SB('서류')}</td><td><span class="score">${fmt(s0)}점</span></td><td>${jc}<div class="why"></div></td>${pil}${xbtns(cur,h)}</tr>`; }
     const jx=judgeX(cur,h,u), j=jx.j, sc=scoreFor(cur,h,u); if(j==='none') return '';
     let my=`<span class="mute">${noScoreText(cur,h)}</span>`;
-    if(sc){ my=sc.fail?`<span class="mute">${sc.fail}</span>`:`<span class="score">${fmt(sc.s)}점</span>${sc.br?` <span class="mute">(${sc.br})</span>`:''}${sc.gj?` <span class="mute">(가점 포함: ${sc.gj.lab})</span>`:''}${sc.plus?` <span class="mute">+ ${sc.plusLabel}</span>`:''}`; }
+    if(sc){ const dt=[sc.br?`구성: ${sc.br}`:'',sc.gj?`가점 포함: ${sc.gj.lab}`:'',(sc.ign&&sc.ign.length)?`제외: ${sc.ign.join(' / ')}`:''].filter(Boolean); my=sc.fail?`<span class="mute">${sc.fail}</span>`:`<span class="score">${fmt(sc.s)}점</span>${sc.plus?`<div class="mute pl">+ ${sc.plusLabel}</div>`:''}${dt.length?`<details class="mini"><summary>점수 구성</summary>${dt.map(x=>`<div>${x}</div>`).join('')}</details>`:''}`; }
     else if(isJeokbu(cur,h)) my='<span class="mute">적부(점수 없음)</span>';
-    if(sc&&sc.ign&&sc.ign.length) my+=`<div class="ign">제외: ${sc.ign.join(' / ')}</div>`;
+    if(sc&&sc.fail&&sc.ign&&sc.ign.length) my+=`<div class="ign">제외: ${sc.ign.join(' / ')}</div>`;
     let dc=cutCell(cur,h,'서류'); if(!dc&&isJeokbu(cur,h)) dc='<b>적부</b>'; dc=(dc||'')+confBadge(cur,h,'서류'); if(sc&&sc.rule.pass) dc=(dc?dc+'<br>':'')+`${sc.rule.pass}점 이상 전원 합격`;
     return `<tr><td>${s.label}${OX}</td><td>${dc||'<span class="mute">-</span>'}${cutText(cur,h,'서류')||(typeof SAMPSRC!=='undefined'&&SAMPSRC[cur+'|'+h])?SB('서류'):''}</td><td>${my}</td><td><button class="chip ${CLS[j]}" data-why="${jx.why.replace(/"/g,'&quot;')}" data-c="${cur}" data-hh="${h}" data-h="${s.label}">${jx.unv?'공고 미확인':LAB[j]}</button><div class="why"></div></td>${pil}${xbtns(cur,h)}</tr>`; }).join('');
   return `<h3>${c.name} 서류 배점 요약</h3>${specCard(cur)}<h3>과거 서류·필기 데이터</h3>
-   <div style="overflow:auto"><table><thead><tr><th>시기</th><th>서류컷</th><th>내 서류 점수</th><th>서류 합격</th><th>필기컷</th><th>공고·특이사항</th></tr></thead><tbody>${rows}</tbody></table></div><button type="button" class="recbtn" style="margin-top:12px" onclick="goRec('${cur}')"><span>🎯 이 회사에 붙으려면 뭘 더 따야 할까?</span><span class="recsub">2026년 기준 추천 자격증 보기 →</span></button>`;
+   <div style="overflow:auto"><table class="hist"><thead><tr><th>시기</th><th>서류컷</th><th>내 서류 점수</th><th>서류 합격</th><th>필기컷</th><th>공고·특이사항</th></tr></thead><tbody>${rows}</tbody></table></div><button type="button" class="recbtn" style="margin-top:12px" onclick="goRec('${cur}')"><span>🎯 이 회사에 붙으려면 뭘 더 따야 할까?</span><span class="recsub">2026년 기준 추천 자격증 보기 →</span></button>`;
 }
 function render2(){ $('coBody').innerHTML=cur?detailHtml(cur):''; }
 function render(){render1();render2();}
@@ -1530,4 +1565,4 @@ $('imgBtn').onclick=()=>{ const u=U(), C={ok:[],mid:[],no:[],jb:[]}; DATA.compan
   $('imgOut').innerHTML=url?`<div style="margin-top:8px"><img src="${url}" alt="결과 이미지" style="width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in" onclick="bigImg(this.src)"><div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><button type="button" class="cmpx" onclick="bigImg(document.querySelector('#imgOut img').src)">🔍 크게 보기</button><a href="javascript:void 0" onclick="$('imgOut').innerHTML=''">닫기</a></div><div class="mute" style="font-size:12px;margin-top:4px">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요</div></div>`:'<div class="mute">이 브라우저에서는 이미지를 만들 수 없어요.</div>'; };
 render();
 (function(){ const b=$('goRes'), tg=$('sum1'); if(!b||!tg) return; function upd(){ if(typeof innerWidth==='undefined'||innerWidth>800){ b.style.display='none'; return; } const r=tg.getBoundingClientRect(); b.style.display=(r.top>innerHeight*0.9)?'':'none'; } b.onclick=()=>tg.scrollIntoView({behavior:'smooth'}); if(typeof addEventListener==='function'){ addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); } upd(); })();
-</script><div style="text-align:center;color:#9ca3af;font-size:11px;padding:10px 0 80px">업데이트 2026-12-02 17:39</div><script>(function(){var n=document.getElementById("pubNote"),x=document.getElementById("pubNoteX");if(!n)return;try{if(localStorage.getItem("pubNoteClosed")==="1"){n.style.display="none";return;}}catch(e){}x.onclick=function(){n.style.display="none";try{localStorage.setItem("pubNoteClosed","1");}catch(e){}};})();</script><script data-goatcounter="https://gonggi-cut.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
+</script><div style="text-align:center;color:#9ca3af;font-size:11px;padding:10px 0 80px">업데이트 2026-12-03 18:42</div><script>(function(){var n=document.getElementById("pubNote"),x=document.getElementById("pubNoteX");if(!n)return;try{if(localStorage.getItem("pubNoteClosed")==="1"){n.style.display="none";return;}}catch(e){}x.onclick=function(){n.style.display="none";try{localStorage.setItem("pubNoteClosed","1");}catch(e){}};})();</script><script data-goatcounter="https://gonggi-cut.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
