@@ -114,7 +114,7 @@ table.hist tr.xrow{display:block;border:0;padding:0;margin:-4px 0 10px;backgroun
 <div><label>위 목록에 없는 기사 개수</label><input type="number" id="gisaEtc" min="0" max="5" value="0"></div>
 <h3>산업기사 · 기능장</h3>
 <div class="chk" id="sanBox"></div>
-<div class="mute" style="font-size:11px;margin-top:2px">기능장은 대부분 공기업에서 기사와 같거나 더 높게 인정돼서 <b>기사 1개</b>로 계산해요.</div>
+<div class="mute" style="font-size:11px;margin-top:2px">기능장은 회사 공고의 기계 자격표대로 계산해요 (예: 석유공사 40점, 지역난방 30점, 가스안전 30점, 조폐·LH는 인정 안 함). 표에 따로 기준이 없는 회사는 <b>기사 1개</b>로 계산하고, 위험물기능장은 위험물을 기계 자격으로 인정하는 회사에서만 반영해요.</div>
 <div class="row row3"><div><label>한국사</label><select id="hist"><option value="">없음</option><option value="1">1급</option><option value="2">2급</option><option value="3">3급</option></select></div>
 <div><label>컴활</label><select id="comp"><option value="">없음</option><option value="1">1급</option><option value="2">2급</option></select></div>
 <div><label>사무자동화산업기사</label><select id="sajasan"><option value="">없음</option><option value="1">있음</option></select></div></div>
@@ -129,6 +129,7 @@ table.hist tr.xrow{display:block;border:0;padding:0;margin:-4px 0 10px;backgroun
 <div><label>장애인</label><select id="gd"><option value="0">해당 없음</option><option value="1">등록 장애인</option></select></div></div>
 <div class="row" style="grid-template-columns:1fr 1fr"><div><label>최종학교 소재지 (지역인재)</label><select id="gr"><option value="">수도권·없음</option><option>부산</option><option>대구</option><option>광주</option><option>대전</option><option>울산</option><option>세종</option><option>강원</option><option>충북</option><option>충남</option><option>전북</option><option>전남</option><option>경북</option><option>경남</option><option>제주</option></select></div>
 <div><label>체험형 인턴 수료 회사</label><select id="gi"><option value="">없음</option></select></div></div>
+<div class="row" style="grid-template-columns:1fr"><div><label>한수원 지역 가점 (본인·부모 거주)</label><select id="gk"><option value="">해당 없음</option><option value="k10">원전 주변지역 주민 — 10% 가점 대상 (10점)</option><option value="k5">원전 주변지역 주민 — 5% 가점 대상 (5점)</option><option value="bp">방폐장 유치지역(경주) 주민 (5점)</option></select></div></div>
 <div class="mute" style="font-size:11px;margin-top:2px">공고에서 <b>서류 단계</b>에 주는 걸 확인한 가점만 점수에 더해요. 인턴 칸에는 서류에서 인턴 가점을 주는 회사만 나와요. 회사마다 다르니 회사 상세에서 반영 내용을 확인하세요.</div>
 <div class="savebar"><button type="button" id="shareBtn">🔗 내 스펙 코드 복사</button><button type="button" id="loadBtn">📥 코드로 불러오기</button><button type="button" id="imgBtn">🖼 결과 이미지 만들기</button><button type="button" id="resetBtn" class="rsb">↺ 처음부터</button></div>
 <div id="saveMsg" class="mute" style="font-size:12px;margin-top:4px"></div>
@@ -295,7 +296,7 @@ const CUTSRC={};
 const SAMPSRC={};
 // 회사별 서류 배점 요약 / 기사 인정 목록 / 한국어 인정 기준 (공고 확인분. 별첨 파일에만 있는 항목은 '미확인'으로 표시)
 const BASE6=["일반기계","건설기계설비","공조냉동","산업안전","에너지관리","기계설계"];
-const GISA_EXTRA=["금속재료","용접","가스","소음진동","소방설비(기계)","비파괴검사","건설안전","신재생에너지","메카트로닉스","설비보전","건설기계정비","품질경영","배관","위험물"];
+const GISA_EXTRA=["금속재료","용접","가스","소음진동","소방설비(기계)","비파괴검사","건설안전","신재생에너지","메카트로닉스","설비보전","건설기계정비","품질경영","배관","위험물","건축설비"];
 const ALLG=BASE6.concat(GISA_EXTRA);
 // 기사 인정 목록: 목록이 공고에서 확인된 회사만. 없는 회사는 BASE6만 반영하고 나머지 종류는 '인정 목록 미확인'
 const ACC={
@@ -310,7 +311,7 @@ const ACC={
  "한국가스안전공사":["기계설계","일반기계","공조냉동","건설기계설비","금속재료","용접","에너지관리","가스","산업안전","건설안전","소방설비(기계)","비파괴검사"],
  "한국조폐공사":["일반기계","공조냉동","건설기계설비","에너지관리","설비보전","기계설계"],
  "한국환경공단":["일반기계","기계설계","건설기계설비","건설기계정비","공조냉동","설비보전"],
- "한국석유공사":["가스","건설기계설비","건설기계정비","공조냉동","기계설계","메카트로닉스","산업안전","설비보전","소방설비(기계)","소음진동","에너지관리","용접","일반기계"],
+ "한국석유공사":["가스","건설기계설비","건설기계정비","공조냉동","기계설계","메카트로닉스","산업안전","설비보전","소방설비(기계)","소음진동","에너지관리","용접","일반기계","건축설비"], /* 건축설비: 26하 붙임7 기계 기사 칸만(24상·25상 표엔 없음 → 계산식에서 반기별 제외) */
  "한국가스공사":["가스","산업안전","건설안전","건설기계정비","건설기계설비","공조냉동","일반기계","비파괴검사","용접","소방설비(기계)","설비보전","신재생에너지","에너지관리","배관"],
  "한국에너지공단":["일반기계","공조냉동","금속재료","산업안전","에너지관리","신재생에너지","건설기계설비","가스","품질경영","기계설계"],
  "남동발전":["일반기계","에너지관리","금속재료","메카트로닉스","기계설계","산업안전","설비보전","소방설비(기계)","공조냉동","비파괴검사","용접","건설기계설비","건설기계정비","신재생에너지","가스","건설안전","위험물","배관","품질경영","소음진동"],
@@ -319,7 +320,7 @@ const ACC={
  "중진공":ALLG,
  "한국가스기술공사":["일반기계","건설기계설비","건설기계정비","공조냉동","가스","산업안전","건설안전"],
  "한전원자력연료":["일반기계","건설기계설비","건설기계정비","공조냉동","설비보전","기계설계"],
- "인천국제공항공사":["산업안전","일반기계","건설기계설비","공조냉동","소방설비(기계)","메카트로닉스","가스"],
+ "인천국제공항공사":["산업안전","일반기계","건설기계설비","공조냉동","소방설비(기계)","메카트로닉스","가스","건축설비"], /* 건축설비: 붙임1 기계 5% 칸(24하·25하·26하) */
  "LH":ALLG
 };
 // 기사 종류별 점수가 다른 회사 (표에 없는 종류는 회사 기본 점수)
@@ -414,7 +415,7 @@ $('gisaBox').innerHTML=GMAIN.map(gLab).join('')+`<button type="button" id="moreB
 const mb=()=>{ const n=GREST.filter(g=>document.querySelector(`#gisaMore input[value="${g}"]`).checked).length; $('moreBtn').textContent='그 외 기사'+(n?` (${n} 선택)`:'')+($('gisaMore').style.display==='none'?' ▾':' ▴'); };
 $('moreBtn').onclick=()=>{ $('gisaMore').style.display=$('gisaMore').style.display==='none'?'grid':'none'; mb(); };
 $('gisaMore').addEventListener('change',mb);
-const SANUP=['기계설계','건설기계설비','공조냉동기계','에너지관리','산업안전','가스','배관','용접','기계정비','설비보전'], GINUNG=['배관','용접','에너지관리','기계가공','건설기계정비'];
+const SANUP=['기계설계','건설기계설비','공조냉동기계','에너지관리','산업안전','가스','배관','용접','기계정비','설비보전'], GINUNG=['배관','용접','에너지관리','기계가공','건설기계정비','위험물'];
 $('sanBox').innerHTML=`<button type="button" id="sanBtn" class="mbtn" style="grid-column:1/-1;justify-self:start">산업기사 고르기 ▾</button><div id="sanMore" class="chk" style="display:none;grid-column:1/-1">${SANUP.map(g=>`<label><input type="checkbox" data-s="san" value="${g}">${g}산업기사</label>`).join('')}</div><button type="button" id="gnBtn" class="mbtn" style="grid-column:1/-1;justify-self:start">기능장 고르기 ▾</button><div id="gnMore" class="chk" style="display:none;grid-column:1/-1">${GINUNG.map(g=>`<label><input type="checkbox" data-s="gn" value="${g}">${g}기능장</label>`).join('')}</div>`;
 const sbl=()=>{ const a=$('sanMore').querySelectorAll('input:checked').length, b=$('gnMore').querySelectorAll('input:checked').length; $('sanBtn').textContent='산업기사 고르기'+(a?` (${a}개)`:'')+($('sanMore').style.display==='none'?' ▾':' ▴'); $('gnBtn').textContent='기능장 고르기'+(b?` (${b}개)`:'')+($('gnMore').style.display==='none'?' ▾':' ▴'); };
 $('sanBtn').onclick=()=>{ $('sanMore').style.display=$('sanMore').style.display==='none'?'grid':'none'; sbl(); };
@@ -426,11 +427,11 @@ function U(){
   const gn=[...document.querySelectorAll('#gisaBox input:checked')].map(x=>x.value);
   const sn=[...document.querySelectorAll('#sanMore input:checked')].map(x=>x.value), gj=[...document.querySelectorAll('#gnMore input:checked')].map(x=>x.value);
   const o={toeic:+$('toeic').value||0, toss:$('toss').value, opic:$('opic').value, teps:+$('teps').value||0,
-    gn, etc:Math.min(5,Math.max(0,Math.floor(+$('gisaEtc').value||0)))+gj.length /* 감사 B14: 음수·소수·큰 수 입력 시 Array(n) 오류/메모리 폭주 방지(0~5로 제한) */, sanup:sn.length, hi:+$('hist').value||null, cp:+$('comp').value||null, kw:+$('kw').value, kb:+$('kb').value, kg:+$('kg').value};
+    gn, etc:Math.min(5,Math.max(0,Math.floor(+$('gisaEtc').value||0)))+gj.filter(k=>k!=='위험물').length /* 위험물기능장은 기계 종목이 아니라 회사별로 따로 처리(prep) */ /* 감사 B14: 음수·소수·큰 수 입력 시 Array(n) 오류/메모리 폭주 방지(0~5로 제한) */, sanup:sn.length, hi:+$('hist').value||null, cp:+$('comp').value||null, kw:+$('kw').value, kb:+$('kb').value, kg:+$('kg').value};
   /* 산업기사 종류·기능장·가점은 있을 때만 키를 붙임 (계산 캐시 키·기존 결과와 같게) */
   if(o.toss==='AM'){ o.toss='AL'; o.tam=1; } /* 감사 B27: 토스 AM(180↑)은 대부분 회사에서 AL과 동일, 공항 26년만 8.5점 */ if(sn.length) o.sn=sn; if(gj.length) o.gj=gj; if($('sajasan').value) o.sa=1; if($('jgi').value) o.jg=1; if($('jsan').value) o.js=1;
   const gv=+$('gv').value||0, gd=+$('gd').value||0, gr=$('gr').value, gi=$('gi').value;
-  if(gv) o.gv=gv; if(gd) o.gd=1; if(gr) o.gr=gr; if(gi) o.gi=gi;
+  if(gv) o.gv=gv; if(gd) o.gd=1; if(gr) o.gr=gr; if(gi) o.gi=gi; const gk=$('gk').value; if(gk) o.gk=gk;
   return o;
 }
 /* 감사 B29: (New)TEPS→TOEIC 환산표 — 전 기업 공고 붙임(동서·중부·남동·서부·한전·가스·공항·조폐·수자원 등 66개 공고)이 동일. 260 미만은 표가 없어 비례 근사(700 미만 구간이라 지원자격 판정에만 영향) */ const TEPS_TAB=[[260,690],[262,695],[264,700],[266,705],[268,710],[270,715],[272,720],[274,725],[277,730],[279,735],[281,740],[283,745],[285,750],[288,755],[290,760],[292,765],[294,770],[297,775],[299,780],[301,785],[304,790],[306,795],[309,800],[311,805],[314,810],[316,815],[319,820],[322,825],[324,830],[327,835],[330,840],[333,845],[336,850],[339,855],[342,860],[345,865],[348,870],[352,875],[355,880],[359,885],[362,890],[366,895],[370,900],[375,905],[379,910],[384,915],[389,920],[394,925],[400,930],[406,935],[412,940],[420,945],[428,950],[437,955],[446,960],[458,965],[471,970],[486,975],[504,980],[526,985],[558,990]]; const tepsConv=t=>{ if(!t) return 0; if(t<260) return Math.round(t*690/260); let v=690; for(const [a,c] of TEPS_TAB){ if(t>=a) v=c; else break; } return v; };
@@ -453,11 +454,31 @@ function koCalc(id,u){ const k=KO[id]||Object.assign({pts:1},KO_STD); const kb=u
   if(k.scale){ for(const [m,p] of k.scale) if(kb>=m) return p; return 0; }
   if(k.hi&&(kb>=k.hi.kb||kw>=k.hi.kw)) return k.pts;
   if(kb>=k.kb||kw>=k.kw||kg>=k.kg) return k.hi?k.lo:k.pts; return 0; }
+/* 감사 2026-12-09: 기능장 — 공고의 '기계' 인정 자격 표에 기능장이 따로 적힌 회사는 표대로(인정 종목·점수), 없는 회사는 기존대로 기사 1개로 계산.
+   위험물기능장은 기계 종목이 아니어서 표에 없는 회사는 '위험물 기사를 기계 자격으로 인정하는 회사'(중부·남동 등)에서만 위험물 기사와 같게 계산 */
+const GJT={
+ '한국석유공사':{ok:['건설기계정비','위험물','기계가공','배관','에너지관리','용접'],src:'기계 기능장(건설기계정비·위험물·기계가공·배관·에너지관리·가스·용접) 40점 — 24상·25상 붙임4, 26하 붙임7 (기사는 10점)'},
+ '한국지역난방공사':{ok:['건설기계정비','위험물','기계가공','배관','에너지관리','용접'],src:'기계 기능장(가스·건설기계정비·배관·압연·금속재료·기계가공·에너지관리·용접·위험물) = 기술사급: 24하 20점, 25상·26하 30점'},
+ '한국가스안전공사':{ok:['위험물','배관','에너지관리','용접'],src:'첨부4 기술(검사/점검): 기능장급 30점 · 기사급 20점 · 산업기사급 15점 (위험물·배관·에너지관리·용접 등 능력구분별 1개)'},
+ '한국가스공사':{ok:['건설기계정비','기계가공','배관','에너지관리','용접'],asGisa:1,ex:{'2026 하반기':1},src:'26하 첨부4 고급자격증(기능장) 보유자는 서류전형 면제·외국어 면제 (위험물기능장은 기계 모집단위 해당 여부가 공고에 없어 면제로 보지 않음)'},
+ '한국환경공단':{ok:['건설기계정비'],src:'기술직 기계: 건설기계정비기능장만 나군 25점 (다른 기능장은 기계 칸에 없음)'},
+ '농어촌공사':{ok:['기계가공','배관','건설기계정비','용접'],src:'기계: 기술사·기능장(기계가공·배관·건설기계정비·용접) 1등급 20점 (기사 10점)'},
+ '한국산업안전보건공단':{ok:['기계가공','용접'],src:'산업안전(기계): 기능장(기계가공·용접·금속재료 등) 35점 (기사 13점)'},
+ '한국수력원자력':{ok:['건설기계정비','기계가공','배관','에너지관리','용접'],asGisa:1,src:'기계: 기사·기능장 같은 5점 (위험물은 화학 분야)'},
+ '한국조폐공사':{ok:[],src:'기계기술 자격표에 기능장 없음(산업기사·기사·기술사만) → 기능장은 점수 없음'},
+ 'LH':{ok:[],src:'기계 직무자격에 기능장 없음(기능장은 전기만) → 기능장은 점수 없음'},
+ '인천국제공항공사':{ok:[],src:'붙임1 기계 칸에 기능장 없음 → 기능장은 점수 없음'}
+};
+const GJ_NO=id=>GJT[id]?'이 회사 기계 인정 자격 표에 없음':'';
 function prep(id,u){ if(u.__p) return u; const acc=ACC[id]||BASE6; const ign=[]; const gn=[];
   u.gn.forEach(g=>{ if(acc.includes(g)) gn.push(g); else ign.push(g+'기사: '+(ACC[id]?'이 회사 인정 목록에 없음':'이 회사 인정 목록을 공고에서 확인하지 못함')); });
+  const gjAll=u.gj||[]; let etc=u.etc; const gjr=[];
+  if(gjAll.length){ const T=GJT[id]; const nonW=gjAll.filter(k=>k!=='위험물').length;
+    if(T){ etc=Math.max(0,u.etc-nonW); gjAll.forEach(k=>{ if(T.ok.includes(k)) gjr.push(k); else ign.push(k+'기능장: '+GJ_NO(id)); }); if(T.asGisa) etc+=gjr.length; }
+    else if(gjAll.includes('위험물')){ if(acc.includes('위험물')){ if(!gn.includes('위험물')) gn.push('위험물'); } else ign.push('위험물기능장: 이 회사는 위험물을 기계 직무자격으로 인정하지 않음(화학·안전 분야)'); } }
   const kp=koCalc(id,u); const gave=(u.kb||u.kw||u.kg);
   if(gave&&!kp){ const k=KO[id]; ign.push('한국어: '+(k?('인정 기준 미달 — '+k.txt):'기준(국어능력인증 3급↑·KBS 3+↑·실글 준2↑) 미달')); }
-  return Object.assign({},u,{gn,ko:kp>0?1:0,kpts:kp,ign,__p:1}); }
+  return Object.assign({},u,{gn,etc,gjr,ko:kp>0?1:0,kpts:kp,ign,__p:1}); }
 // ---- 회사별 서류 점수 공식 ----
 // 남부발전 환산표 (공고 별첨 원본 확인): 2024 상~2026 상은 토스 점수별(160 875·150 835·140 793.3·130 750·120 700·110 660)·오픽 AL965 IH870 IM3 820 IM2 740 IM1 700, 2026 하는 등급별(AL 895·IH 815·IM3 750 / 오픽 AL 960·IH 895·IM3 785·IM2 700)
 // 남동발전 환산표 (공고 붙임3 원본 확인): 2024 상은 토스 점수별(160 907.3·150 871.3·140 831.3·130 773.5·120 703.5·110 626.1), 2025 하·2026 상은 등급별(AL 936.7·IH 871.3·IM3 773.5·IM2 703.5·IM1 626.1). 오픽은 모두 AL 979.5·IH 935.8·IM3 860.9·IM2 765.8·IM1 587.6
@@ -521,7 +542,8 @@ const F={
    const lang=Math.min(10,e/(old?850:990)*10);
    const P15=['일반기계','건설기계설비','가스','에너지관리','공조냉동'], P10=['소방설비(기계)','금속재료','용접','품질경영','산업안전','건설안전'].concat(n26?['설비보전','건설기계정비']:[]);
    /* 24하 공고(272234 p17): 기사 10점 목록, 설비보전·건설기계정비 없음 */ const OLD24=['가스','건설기계설비','건설안전','공조냉동','금속재료','기계설계','소방설비(기계)','에너지관리','용접','일반기계','품질경영','산업안전']; const pt=g=>old?(OLD24.includes(g)?10:0):P15.includes(g)?15:P10.includes(g)?10:g==='기계설계'?5:0;
-   const jp=u.gn.map(pt).concat(Array(u.etc).fill(10),Array(u.sanup).fill(5)).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
+   const gjr=u.gjr||[]; /* 감사 2026-12-09: 기계 기능장 = 고급(기술사급) — 24하 20점·25상/26하 30점, 같은 종목 기사와는 상위 1개만 */
+   const jp=u.gn.filter(g=>!gjr.includes(g)).map(pt).concat(gjr.map(()=>job),Array(u.etc).fill(10),Array(u.sanup).fill(5)).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
    const kb=u.kb||0,kw=u.kw||0,kg=u.kg||0; const ko=(kb>=5||kw>=4||kg>=5)?3:(kb>=3||kw>=3||kg>=4)?2:(kb>=2||kw>=2||kg>=3)?1:0;
    /* 24하: 한국사·한국어는 1급만 3점, IT는 컴활1급·정처기 4점만 (2급 이하 점수 없음) */ const com=old?Math.min(10,(u.hi===1?3:0)+(ko===3?3:0)+(u.cp===1?4:0)):Math.min(10,(u.hi===1?3:u.hi===2?2:u.hi===3?1:0)+ko+(u.cp===1?4:u.cp===2?2:0));
    return {s:lang+Math.min(job,jp)+com}; }; },
@@ -535,7 +557,8 @@ const F={
  가스안전(u){ const e=eq(u,{AL:900,IH:825,IM3:750,IM2:700,IM1:650},{AL:900,IH:825,IM3:750,IM2:700,IM1:650}); const lang=e>=600?Math.min(50,20+Math.floor((e-600)/25)*2.5):0;
    /* 공고 첨부4: 능력구분별 가장 유리한 1개씩, 최대 2개 (같은 구분 기사 2개는 1개만) */ const GR={가스:'안전',건설안전:'안전',산업안전:'안전','소방설비(기계)':'안전',기계설계:'제작',일반기계:'제작',공조냉동:'장비',건설기계설비:'장비',비파괴검사:'비파괴',금속재료:'금속',용접:'용접',에너지관리:'에너지'}; const gs=[...new Set(u.gn.map(g=>GR[g]).filter(Boolean))];
    /* 2026-12-01 원문 대조 수정: 첨부4 검사/점검 표에서 공조냉동기계·건설기계설비는 같은 칸(기계장비 설비/설치) → 둘 중 1개만, 정보 칸(정보처리기사 20 / 정보처리산업기사·사무자동화산업기사 15)도 직무자격 2개 안에 포함 */ const info=u.jg?20:((u.js||u.sa)?15:0);
-   const job=[...gs.map(()=>20),...Array(u.etc).fill(20),...Array(u.sanup).fill(15),...(info?[info]:[])].sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
+   /* 감사 2026-12-09: 기능장급 30점 (첨부4 24상·25하·26상·26하) — 위험물·배관·에너지관리·용접 능력구분, 같은 구분의 기사(20)와는 1개만 */ const GRJ={위험물:'위험물',배관:'배관',에너지관리:'에너지',용접:'용접'}; const gjG=[...new Set((u.gjr||[]).map(k=>GRJ[k]).filter(Boolean))];
+   const job=[...gjG.map(()=>30),...gs.filter(x=>!gjG.includes(x)).map(()=>20),...Array(u.etc).fill(20),...Array(u.sanup).fill(15),...(info?[info]:[])].sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0);
    const com=(u.kpts||0)+(u.cp===1?10:u.cp===2?7:0)+(u.hi===1?10:u.hi===2?7:u.hi===3?4:0);
    const t=lang+Math.min(50,job+Math.min(30,com)); /* 공고: 가점 제외 점수가 만점의 40% 미만이면 선발제외 (26상·26하 원문 대조 2026-12-01) */ if(t<40) return {fail:'서류 점수 만점의 40% 미만 (공고: 선발제외)'}; return {s:t}; },
  남부60(u){ const e=eq(u,...NB_TOLD); if(e<700) return {fail:'어학 기준(토익 700) 미달'};
@@ -550,15 +573,15 @@ const F={
       24상: 산업안전기사는 모집분야 기사가 아니라 공통 '안전 및 IT(10)' 칸(컴활1·정처기와 1개만) / 소음진동기사 없음
       25상: IT(컴활1·정처기 등) 10 + 한국사 10, 산업안전기사는 기계 기사 10점, 소음진동 없음
       26하: IT 10 + 한국사 5 (+보안안전 5), 산업안전·소음진동 모두 기계 기사 10점 */
-   let g=u.gn.slice(); let slotSafe=false;
+   let g=u.gn.slice(); let slotSafe=false; if(!n26) g=g.filter(x=>x!=='건축설비'); /* 건축설비기사는 26하 붙임7에만 기계 기사로 있음 */
    if(hh==='2024 상반기'){ slotSafe=g.includes('산업안전'); g=g.filter(x=>x!=='산업안전'&&x!=='소음진동'); }
    else if(hh==='2025 상반기'){ g=g.filter(x=>x!=='소음진동'); }
-   const nj=g.length+u.etc; const jb=10*(n26?nj:Math.min(2,nj));
+   const nj=g.length+u.etc; const jb=10*(n26?nj:Math.min(2,nj))+((u.gjr||[]).length?40:0); /* 감사 2026-12-09: 기계 기능장 40점 (24상·25상 붙임4 '기술사/기능장(40점)', 26하 붙임7 '기능장 수준 40점') */
    const it=(u.cp===1||slotSafe)?10:0; const hiP=n26?5:10;
    const cert=Math.min(40,jb+it+(u.hi&&u.hi<=2?hiP:0));
    if(lang+cert<40) return {fail:'서류 점수 만점의 40% 미만 (공고: 40% 이상 득점자 중 선발)'};
    return {s:lang+cert, plus:5, plusLabel:'보안·안전 영역(정보보안기사·드론 자격 등) 최대 5점'}; },
- LH(u){ const e=eq(u); const lang=e>=565?Math.min(70,e/990*70):28; /* 공고: 환산 565 미만은 기본 28점 */ /* 26하 붙임1 p17: 기술분야 내 다른 직무 기사도 인정(건설안전·신재생 등) */ const LG=['일반기계','기계설계','공조냉동','건설기계설비','소방설비(기계)','에너지관리','가스','건설안전','신재생에너지'];
+ LH(u){ const e=eq(u); const lang=e>=565?Math.min(70,e/990*70):28; /* 공고: 환산 565 미만은 기본 28점 */ /* 26하 붙임1 p17: 기술분야 내 다른 직무 기사도 인정(건설안전·신재생 등) */ const LG=['일반기계','기계설계','공조냉동','건설기계설비','소방설비(기계)','에너지관리','가스','건설안전','신재생에너지','건축설비']; /* 건축설비: 24하~26하 직무자격 '기계' 칸 첫 종목 (감사 2026-12-09) */
    const n=u.gn.filter(g=>LG.includes(g)).length+u.etc; const job=n>=2?12:4.8; const it=(u.cp===1||u.cp===2)?6:2.4; const hs=(u.hi&&u.hi<=2)?6:2.4;
    const sp=(['AL','IH','IM3','IM2'].includes(u.toss)||['AL','IH','IM3','IM2'].includes(u.opic))?4:1.6;
    return {s:lang+job+it+hs+sp+0.8, plus:1.2, plusLabel:'운전면허 있으면 +1.2점', br:`어학 ${Math.round(lang*100)/100} + 기사2개 ${job} + IT ${it} + 한국사 ${hs} + 영어말하기 ${sp} + 운전면허 기본 0.8 — 항목마다 미보유 시 만점의 40% 기본점수`}; },
@@ -571,12 +594,12 @@ const F={
  환경공단(u){ const e=eq(u,{AL:975,IH:945,IM3:875,IM2:815,IM1:750},{AL:990,IH:975,IM3:955,IM2:880,IM1:795}); const lang=e>=600?Math.min(10,(e-600)/390*10):0; const KL=['일반기계','기계설계','건설기계설비','건설기계정비','공조냉동','설비보전'];
    /* 공통자격(IT) 공고: 컴활(1급20·2급10·3급5) · 정보처리(기사20·산업기사10·기능사5) · 사무자동화산업기사(전 반기 10점, 정처산기·컴활2급과 같은 나군) — 같은 종류는 상위 1개, 다른 종류는 합산, 최대 20점 */ const hh=__CTX&&__CTX.h; const saP=10;
    const com=Math.min(20,(u.cp===1?20:u.cp===2?10:0)+(u.jg?20:u.js?10:0)+(u.sa?saP:0)); const oth=Math.min(10,(u.hi===1?5:u.hi===2?3:u.hi===3?1:0)+(u.kpts!=null?u.kpts:(u.ko?5:0)));
-   /* 붙임3 전문자격표(125_24 26상·168_34 26하): 기계 기사 = 다군 20점, 산업기사 = 마군 10점, 건설기계정비기능장 25 */ const job=Math.min(60,[...u.gn.filter(g=>KL.includes(g)).map(()=>20),...Array(u.etc).fill(20),...Array(u.sanup).fill(10)].sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0));
+   /* 붙임3 전문자격표(125_24 26상·168_34 26하): 기계 기사 = 다군 20점, 산업기사 = 마군 10점, 건설기계정비기능장 25 */ const gjr=u.gjr||[]; const job=Math.min(60,[...gjr.map(()=>25),...u.gn.filter(g=>KL.includes(g)&&!gjr.includes(g)).map(()=>20),...Array(u.etc).fill(20),...Array(u.sanup).fill(10)].sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0)); /* 감사 2026-12-09: 기능장은 건설기계정비기능장만 25 (같은 종목 기사와 상위 1개) */
    return {s:lang+Math.min(20,com)+oth+job, plus:3, plusLabel:'우대가점(청년·지역 등, 합격 사례 대부분 3점) 최대 3점'}; },
  농어촌(u){ const NT={AL:850,IH:850,IM3:750,IM2:700,IM1:660}; /* 붙임3 환산표(24하 p28·25하·26하 p29): 토스·오픽 IH 850 / IM3 750 / IM2 700 / IM1 660 / IL 600 — 일반 환산표 쓰던 것 수정 2026-12-01 */ const e=eq(u,NT,NT); if(e<600) return {fail:'어학 기준(토익 600) 미달'};
    /* 공고 붙임2(184_24~26 26하, 121·50 동일): 직계별 자격 최고등급 1개만 — 기계 기사 = 2등급 10점(기술사·기능장 20), 공통 10 = 한국사·국어·IT 1/2/3등급 5/4/3 합산 10 한도 */
    const KL=['건설기계설비','건설안전','건설기계정비','공조냉동','용접','일반기계','기계설계','산업안전','설비보전','소방설비(기계)'];
-   const lang=50+20*Math.min(e,850)/850; const job=(u.gn.some(g=>KL.includes(g))||u.etc>0)?10:0;
+   const lang=50+20*Math.min(e,850)/850; const job=(u.gjr&&u.gjr.length)?20:(u.gn.some(g=>KL.includes(g))||u.etc>0)?10:0; /* 감사 2026-12-09: 기계 기능장(기계가공·배관·건설기계정비·용접)은 1등급 20점 */
    const kb=u.kb||0,kw=u.kw||0,kg=u.kg||0; const ko=(kb>=5||kw>=4||kg>=5)?5:(kb>=4||kw>=3||kg>=4)?4:(kb>=3||kw>=2||kg>=3)?3:0;
    const com=Math.min(10,(u.hi===1?5:u.hi===2?4:u.hi===3?3:0)+ko+(u.cp===1?5:u.cp===2?4:0));
    return {s:lang+job+com, plus:4, plusLabel:'기술 가산점 최대 4점(전기 지정자격 등)'}; },
@@ -595,10 +618,10 @@ const F={
    /* 26하 첨부1 p6: 종목 무관 '기사' 3점(정보처리기사 포함), 컴활·한국사 1·2급 1점, 자격 20점 한도 */ const q=[...u.gn.map(()=>3),...Array(u.etc).fill(3),...(u.jg?[3]:[])].reduce((a,b)=>a+b,0)+(u.cp&&u.cp<=2?1:0)+(u.hi&&u.hi<=2?1:0);
    return {s:lang+Math.min(20,q), plus:70, plusLabel:'교육이수 20점 + 비계량 평가(자소서 등) 50점'}; },
  안전보건(u){ /* TOEIC-S 환산표(26상 299785 p36·26하 303582 p64): AL 895·IH 815·IM3 750·IM2 700·IM1 660, OPIc 불인정 — GEN_T 쓰던 것 수정 2026-12-01 */ const e=eq(u,{AL:895,IH:815,IM3:750,IM2:700,IM1:660},{}); const lang=Math.min(25,e/800*25); const AG=['산업안전','일반기계','건설기계설비','공조냉동','설비보전','금속재료','용접','소방설비(기계)'];
-   const job=Math.min(50,u.gn.filter(g=>AG.includes(g)).length*13+u.etc*13+u.sanup*4); const oa=u.cp===1?15:u.cp===2?6:0; const hs=u.hi===1?5:u.hi===2?3:u.hi===3?1:0;
+   const gjr=u.gjr||[]; const job=Math.min(50,gjr.length*35+u.gn.filter(g=>AG.includes(g)&&!gjr.includes(g)).length*13+u.etc*13+u.sanup*4); /* 감사 2026-12-09: 산업안전(기계) 기능장 35점 */ const oa=u.cp===1?15:u.cp===2?6:0; const hs=u.hi===1?5:u.hi===2?3:u.hi===3?1:0;
    return {s:lang+job+oa+hs}; },
  인천공항(u){ const e=eq(u,{},{},false); if(e<800) return {fail:'토익(텝스·토플 환산) 800점 이상 필요 — 토스·오픽은 지원자격 불인정'};
-   const C5=['산업안전','일반기계','건설기계설비','공조냉동','소방설비(기계)','메카트로닉스']; const cp=Math.max(0,...u.gn.map(g=>C5.includes(g)?5:g==='가스'?3:0),u.etc?5:0);
+   const C5=['산업안전','일반기계','건설기계설비','공조냉동','소방설비(기계)','메카트로닉스','건축설비']; /* 건축설비기사: 붙임1 기계 5% 칸 (감사 2026-12-09) */ const cp=Math.max(0,...u.gn.map(g=>C5.includes(g)?5:g==='가스'?3:0),u.etc?5:0);
    const sp=(u.opic==='AL')?2:(u.toss==='AL'||u.opic==='IH')?1:0; const hs=(u.hi&&u.hi<=2)?3:0; const lang=Math.min(100,e/990*100);
    return {s:lang+cp+sp+hs, br:`어학 ${Math.round(lang*100)/100} + 자격 가점 ${cp} + 스피킹 가점 ${sp} + 한국사 가점 ${hs} (가점은 서류 100점의 %)`}; },
  /* 24하(=2025년도 공고, 24.11) 붙임3 p2·p8: 어학 (TOEIC/900)×60 + 자격 40 = IT 10(정처기·컴활1 10 / 정처산·컴활2·사자산 5) + 말하기 (환산/990)×10 + 직무 기사10·산기5 최대 20 */
@@ -708,10 +731,10 @@ function scoreFor0(id,h,u){ u=SAU(id,h,u); const R=RULE[id]; if(!R||(!R.h[h]&&!R
 
 // ===== 가점 (서류 단계에 주는 것만 — 2026 공고 원문에서 확인) =====
 // v: 취업지원대상자 5%/10% (서류 만점 대비), vp: 취업지원대상자 5/10점, d: 장애인 % , i: 자사 체험형 인턴 수료 %, r: 본사 이전지역인재 %, soc: 사회형평 점수, drive: 운전면허 점수, one: 보훈 외 가점은 가장 유리한 1개만
-const GAJ={'중부발전':{v:1,d:10},'서부발전':{v:1},'남부발전':{v:1,d:10,i:5},'남동발전':{v:1,i:5},'동서발전':{v:1},'한국수력원자력':{v:1},
+const GAJ={'중부발전':{v:1,d:10},'서부발전':{v:1},'남부발전':{v:1,d:10,i:5},'남동발전':{v:1,i:5},'동서발전':{v:1},'한국수력원자력':{kh:1,rl2:['2024 상반기','2024 하반기','2025 상반기'],one:1},
  '한전기(한국전력기술 추정)':{vp:1},'한국에너지공단':{v:1,d:10,r:3,one:1},'한국가스기술공사':{v:1,d:10},'한국가스안전공사':{v:1,d:10},'한국수자원공사':{v:1,d:10},
  '한전원자력연료':{v:1,d:10,i:3},'중진공':{v5:1},'한국석유공사':{v:1,d:10},'한국공항공사':{soc:8},'LH':{drive:1.2}};
-const GAJSRC={'중부발전':'장애 10%·보훈 5~10% 전형단계별','서부발전':'보훈 5~10% (4명 이상 모집분야)','남부발전':'장애 10%·체험형인턴 5%·보훈','남동발전':'보훈·자사 체험형인턴 서류 만점의 5%','동서발전':'보훈 (4명 이상 모집분야)','한국수력원자력':'보훈',
+const GAJSRC={'중부발전':'장애 10%·보훈 5~10% 전형단계별','서부발전':'보훈 5~10% (4명 이상 모집분야)','남부발전':'장애 10%·체험형인턴 5%·보훈','남동발전':'보훈·자사 체험형인턴 서류 만점의 5%','동서발전':'보훈 (4명 이상 모집분야)','한국수력원자력':'사전평가 일반가점(최고 1개): 원전 주변지역 주민 10%대상 10점·5%대상 5점, 방폐장 유치지역 5점, 본사 이전지역인재 2점(24상~25상만) — 보훈·장애인은 사전평가 면제',
  '한전기(한국전력기술 추정)':'취업지원대상자 5~10점','한국에너지공단':'장애 10%·본사 이전지역인재 3% (보훈 외 가점은 유리한 1개만)·보훈','한국가스기술공사':'보훈 10/5%(채용 3명 이하 분야 미적용)·장애 10% (서류 만점 40% 미만이면 가점 없음, 체험형 인턴은 필기 가점)','한국가스안전공사':'보훈 5/10%·장애 10% 전형별','한국수자원공사':'장애 10%·보훈',
  '한전원자력연료':'보훈 5~10%·장애 10%·자사 체험형인턴 우수수료자 3~5% (구분군에 따라, 계산은 3%)','중진공':'보훈 5%','한국석유공사':'보훈 5/10%·장애 10%','한국공항공사':'사회형평 우대가점 8점 (비수도권 지역인재·보훈·장애 등)','LH':'운전면허 1.2점'};
 // 본사 소재 권역 (이전지역인재: 2023년부터 권역 단위로 넓어짐)
@@ -723,6 +746,8 @@ function gajFor(id,h,u){ const G=GAJ[id]; if(!G) return null; const L=[]; const 
   if(u.gv&&G.v) L.push([pct(u.gv),`보훈 ${u.gv}%`,1]); if(u.gv&&G.v5) L.push([pct(5),'보훈 5%',1]); if(u.gv&&G.vp) L.push([u.gv,`보훈 ${u.gv}점`,1]);
   const o=[]; if(u.gd&&G.d) o.push([pct(G.d),`장애인 ${G.d}%`]); if(u.gi===id&&G.i) o.push([pct(G.i),`체험형 인턴 ${G.i}%`]); if(G.r&&isReloc(id,u)) o.push([pct(G.r),`이전지역인재 ${G.r}%`]);
   if(G.soc&&(u.gv||u.gd||(u.gr&&u.gr!==''))) o.push([G.soc,'사회형평 우대']);
+  if(G.kh&&u.gk) o.push(u.gk==='k10'?[10,'원전 주변지역(10%) 10점']:u.gk==='k5'?[5,'원전 주변지역(5%) 5점']:[5,'방폐장 유치지역 5점']); /* 감사 2026-12-09: 한수원 사전평가 일반가점 (24상~26하 공고 전형방법) */
+  if(G.rl2&&G.rl2.includes(h)&&isReloc(id,u)) o.push([2,'본사 이전지역인재 2점']);
   if(G.one&&o.length>1){ o.sort((a,b)=>b[0]-a[0]); o.length=1; }
   L.push(...o); if(!L.length) return null; return {p:Math.round(L.reduce((a,b)=>a+b[0],0)*100)/100,lab:L.map(x=>`${x[1]} +${x[0]}`).join(', ')}; }
 function scoreFor(id,h,u){ const r=scoreFor0(id,h,u); if(!r||r.fail||r.s==null) return r; const G=GAJ[id];
@@ -874,9 +899,15 @@ const cutBounds=(id,h)=>{ const L=(cutCH[id+'|'+h+'|서류']||[]).filter(x=>!x.s
 // 공고 지원자격으로 기사가 필요한 회사·반기 (공고 원본 이미지로 확인한 것만)
 const SEA_L=['일반기계','건설기계설비','가스','에너지관리','공조냉동','산업안전'];
 const GISAREQ={'서에공':Object.fromEntries(['2025 상반기','2025 하반기','2026 상반기','2026 하반기'].map(h=>[h,{n:1,list:SEA_L,why:'지원자격 미달 — 기계(일반 7급)는 일반기계·건설기계설비·가스·에너지관리·공조냉동·산업안전 기사(또는 해당 기술사·기능장) 1개 이상 필수. 서류 점수엔 기사 배점 없음 (2025 하·2026 상 공고 확인)'}])),'LH':Object.fromEntries(['2024 하반기','2025 상반기','2026 상반기','2026 하반기'].map(h=>[h,{n:1,list:['일반기계','건설기계설비','공조냉동','소방설비(기계)','에너지관리','가스'],why:'지원자격 미달 — 기술직(기계)은 건축설비·일반기계·공조냉동·건설기계설비·소방설비(기계)·승강기·에너지관리·가스 기사(또는 기계 기술사) 1개 이상이 지원자격 (붙임 모집직무별 지원자격 자격증 목록)'}])),'한국도로공사':Object.fromEntries(['2024 하반기','2025 하반기','2026 상반기','2026 하반기'].map(h=>[h,{n:1,why:'지원자격 미달 — 기술직(기계)은 선발분야 기사 자격증이 있어야 지원 가능 (공고 지원자격)'}])),'한전KPS':Object.fromEntries(['2024 하반기','2025 상반기','2025 하반기','2026 상반기','2026 하반기'].map(h=>[h,{n:1,why:'지원자격 미달 — 4직급(G4) 기계는 관련 분야 기사 이상 자격이 있어야 지원 가능 (공고 지원자격, 산업기사는 3직급만)'}]))};
+/* 감사 2026-12-09: 서류(사전평가) 면제 — 한수원: 취업지원대상자·장애인은 응시자격(어학 등) 충족 시 사전평가 면제(24상~26하 공고 전형방법), 가스공사 26하: 고급자격증(모집단위 기능장) 보유자 서류·외국어 면제 */
+function exemptOf(id,h,u){ if(!RULE[id]||!(RULE[id].h||{})[h]) return null;
+  if(id==='한국수력원자력'&&(u.gv||u.gd)) return {lang:1,why:`${u.gv?'취업지원대상자':'장애인'}는 응시자격(어학 기준)만 맞으면 1차 사전평가(서류) 면제 — 공고 전형방법`};
+  const T=GJT[id]; if(T&&T.ex&&T.ex[h]){ const k=(u.gj||[]).filter(x=>T.ok.includes(x)); if(k.length) return {lang:0,why:`고급자격증(${k.join('·')}기능장) 보유 → 서류전형 면제·외국어 성적 면제 (${shortH(h)} 공고 첨부4)`}; }
+  return null; }
 function judgeX0(id,h,u){ u=SAU(id,h,u);
   const c=COMP[id]; let e=eqH(id,h,u); if(spkQual(id,h,u)) e=Math.max(e,minOf(id,h)||0); const ml=Math.max(minOf(id,h),SPKMIN[id]||0);
   { const nh0=(typeof NOHIRE!=='undefined'&&NOHIRE[id]||{})[h]; if(nh0) return {j:'none',conf:true,why:nh0}; }
+  { const ex=exemptOf(id,h,u); if(ex&&!(ex.lang&&ml&&e<ml)) return {j:'ok',why:ex.why}; }
   if(PARTIAL[id]&&hasData(id,h)&&!((NOTICE[id]||{})[h]&&['no','exp'].includes((NOTICE[id]||{})[h].mh))){ let sc=null; try{ sc=scoreFor(id,h,u); }catch(e){} if(!(ml&&e<ml)&&!passN(id,h)) return {j:'na',lab:'판단 어려움',why:(sc&&!sc.fail?`스펙으로 계산되는 점수 ${r1(sc.s)}점 / ${PARTIAL[id].of}점 — `:'')+PARTIAL[id].why}; } /* 합격 사례가 있으면 사례의 스펙 점수와 비교 (사용자 결정 2026-12-01) */
   if(ESSAY[id]&&ESSAY[id].includes(h)){ if(!(u.gn.some(g=>['일반기계','건설기계설비','공조냉동'].includes(g))||u.etc>0)) return {j:'no',why:'기계 필수자격 없음 — 건축기계설비·공조냉동기계·건설기계·일반기계·소방기계 기사 중 1개 이상 필요'};
     const et=Math.max(u.toeic||0,tepsConv(u.teps)); if(et<700) return {j:'no',why:'어학 지원자격 미달 — 토익(또는 텝스·토플 환산) 700점 이상 필요 (토스·오픽 불인정)'};
@@ -1351,8 +1382,8 @@ let BASE=null; try{ BASE=JSON.parse(localStorage.getItem('specBase')||'null'); }
 function saveBase(){ const u=U(), R={}; DATA.companies.forEach(c=>{ const r=co26(c.id,u); R[c.id]={j:r.j,m:r.m}; }); BASE={u,R,t:specSummary(u)}; try{ localStorage.setItem('specBase',JSON.stringify(BASE)); }catch(e){} render1(); }
 function clearBase(){ BASE=null; try{ localStorage.removeItem('specBase'); }catch(e){} render1(); }
 function specSummary(u){ const a=[]; if(u.toeic) a.push('토익 '+u.toeic); if(u.toss) a.push('토스 '+u.toss); if(u.opic) a.push('오픽 '+u.opic); if(u.teps) a.push('텝스 '+u.teps);
-  const nj=(u.gj||[]).length, g=(u.gn||[]).length+(u.etc||0)-nj; a.push('기사 '+g+'개'+((u.gn||[]).length?'('+u.gn.join('·')+')':'')); if(nj) a.push('기능장 '+u.gj.join('·')); if(u.sanup) a.push('산기 '+(u.sn&&u.sn.length?u.sn.join('·'):u.sanup+'개')); if(u.jg) a.push('정처기'); if(u.js) a.push('정처산기'); if(u.sa) a.push('사무자동화산기'); if(u.hi) a.push('한국사 '+u.hi+'급'); if(u.cp) a.push('컴활 '+u.cp+'급');
-  const gp=[u.gv?'보훈 '+u.gv+'%':'',u.gd?'장애인':'',u.gr?'지역인재('+u.gr+')':'',u.gi&&COMP[u.gi]?cNm(u.gi)+' 인턴':''].filter(Boolean); if(gp.length) a.push('가점: '+gp.join('·')); return a.join(' · '); }
+  const nj=(u.gj||[]).length, g=(u.gn||[]).length+(u.etc||0)-(u.gj||[]).filter(k=>k!=='위험물').length; a.push('기사 '+g+'개'+((u.gn||[]).length?'('+u.gn.join('·')+')':'')); if(nj) a.push('기능장 '+u.gj.join('·')); if(u.sanup) a.push('산기 '+(u.sn&&u.sn.length?u.sn.join('·'):u.sanup+'개')); if(u.jg) a.push('정처기'); if(u.js) a.push('정처산기'); if(u.sa) a.push('사무자동화산기'); if(u.hi) a.push('한국사 '+u.hi+'급'); if(u.cp) a.push('컴활 '+u.cp+'급');
+  const gp=[u.gv?'보훈 '+u.gv+'%':'',u.gd?'장애인':'',u.gr?'지역인재('+u.gr+')':'',u.gi&&COMP[u.gi]?cNm(u.gi)+' 인턴':'',u.gk?({k10:'발전소 주변지역(10%)',k5:'발전소 주변지역(5%)',bp:'방폐장 유치지역'})[u.gk]:''].filter(Boolean); if(gp.length) a.push('가점: '+gp.join('·')); return a.join(' · '); }
 const RK26={no:0,mid:1,ok:2,jb:2};
 function sum26Html(u){ const C={ok:[],mid:[],no:[],jb:[],na:[]}, R={};
   DATA.companies.forEach(c=>{ const r=co26(c.id,u); R[c.id]=r; if(FAVON&&!FAV.has(c.id)) return; if(C[r.j]) C[r.j].push({c,r}); });
@@ -1471,7 +1502,7 @@ function confPlain(id,c){ if(CONFP[id]) return CONFP[id]; let s=String(c||''); c
 function specCard(id){ const S=SPEC[id]; if(!S) return '<div class="spec"><div class="tot">이 회사의 서류 배점 요약 자료 없음</div><div class="cf">공고에 배점표가 없거나 확인하지 못했습니다.</div></div>';
   const acc=ACC[id], k=KO[id]; const r=(a,b)=>b?`<div class="sr"><div class="sk">${a}</div><div class="sv">${b}</div></div>`:'';
   const g=acc?`<details><summary>${acc.length}종 인정 (펼치기)</summary>${acc.map(x=>x+'기사').join(' · ')}</details>`:'인정 목록 미확인 — 기본 6종(일반기계·건설기계설비·공조냉동·산업안전·에너지관리·기계설계)만 반영';
-  return `<div class="spec"><div class="tot">${S.tot}</div>${r('어학',S.lang+' · '+S.min)}${r('자격증',S.cert)}<details class="spmore"><summary>자세히 보기 (스피킹·한국어·기사 인정·가점·근거)</summary>${r('스피킹',S.spk)}${r('한국어',k?(k.txt+(k.est?' (점수는 추정)':'')):'해당 항목 없음 또는 미확인 (기본: 국어능력인증 3급↑·KBS 3+↑·실글 준2↑)')}${r('기사 인정',g)}${r('가점(서류)',(GAJSRC[id]?GAJSRC[id]+' — 내 스펙에 입력하면 점수에 더해요':'서류 단계 가점은 공고에서 확인하지 못했어요 — 입력해도 반영하지 않아요')+(HQ[id]?` · 본사 ${HQ[id]} (이전지역인재 기준)`:''))}${S.uniq&&S.uniq.length?`<div class="uq">이 회사만 다른 점: ${S.uniq.join(' / ')}</div>`:''}${chgHtml(id)}<div class="cf">📄 <b>이 배점 정보의 근거</b> — ${confPlain(id,S.conf)}</div></details></div>`; }
+  return `<div class="spec"><div class="tot">${S.tot}</div>${r('어학',S.lang+' · '+S.min)}${r('자격증',S.cert)}<details class="spmore"><summary>자세히 보기 (스피킹·한국어·기사 인정·가점·근거)</summary>${r('스피킹',S.spk)}${r('한국어',k?(k.txt+(k.est?' (점수는 추정)':'')):'해당 항목 없음 또는 미확인 (기본: 국어능력인증 3급↑·KBS 3+↑·실글 준2↑)')}${r('기사 인정',g)}${r('기능장',GJT[id]?GJT[id].src:'공고 자격표에 기능장 기준이 따로 없어 기사 1개로 계산 (위험물기능장은 위험물 기사를 기계 자격으로 인정하는 회사만)')}${r('가점(서류)',(GAJSRC[id]?GAJSRC[id]+' — 내 스펙에 입력하면 점수에 더해요':'서류 단계 가점은 공고에서 확인하지 못했어요 — 입력해도 반영하지 않아요')+(HQ[id]?` · 본사 ${HQ[id]} (이전지역인재 기준)`:''))}${S.uniq&&S.uniq.length?`<div class="uq">이 회사만 다른 점: ${S.uniq.join(' / ')}</div>`:''}${chgHtml(id)}<div class="cf">📄 <b>이 배점 정보의 근거</b> — ${confPlain(id,S.conf)}</div></details></div>`; }
 function tagHist(html){ const t=document.createElement('template'); t.innerHTML=html;
   t.content.querySelectorAll('table.hist').forEach(tb=>{ tb.querySelectorAll('tbody>tr').forEach(tr=>{ const td=[...tr.children];
     if(tr.classList.contains('nhr')){ ['c-h','c-msg','c-pil','c-x'].forEach((c,i)=>td[i]&&td[i].classList.add(c)); }
@@ -1565,4 +1596,4 @@ $('imgBtn').onclick=()=>{ const u=U(), C={ok:[],mid:[],no:[],jb:[]}; DATA.compan
   $('imgOut').innerHTML=url?`<div style="margin-top:8px"><img src="${url}" alt="결과 이미지" style="width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in" onclick="bigImg(this.src)"><div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><button type="button" class="cmpx" onclick="bigImg(document.querySelector('#imgOut img').src)">🔍 크게 보기</button><a href="javascript:void 0" onclick="$('imgOut').innerHTML=''">닫기</a></div><div class="mute" style="font-size:12px;margin-top:4px">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요</div></div>`:'<div class="mute">이 브라우저에서는 이미지를 만들 수 없어요.</div>'; };
 render();
 (function(){ const b=$('goRes'), tg=$('sum1'); if(!b||!tg) return; function upd(){ if(typeof innerWidth==='undefined'||innerWidth>800){ b.style.display='none'; return; } const r=tg.getBoundingClientRect(); b.style.display=(r.top>innerHeight*0.9)?'':'none'; } b.onclick=()=>tg.scrollIntoView({behavior:'smooth'}); if(typeof addEventListener==='function'){ addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); } upd(); })();
-</script><div style="text-align:center;color:#9ca3af;font-size:11px;padding:10px 0 80px">업데이트 2026-12-03 18:42</div><script>(function(){var n=document.getElementById("pubNote"),x=document.getElementById("pubNoteX");if(!n)return;try{if(localStorage.getItem("pubNoteClosed")==="1"){n.style.display="none";return;}}catch(e){}x.onclick=function(){n.style.display="none";try{localStorage.setItem("pubNoteClosed","1");}catch(e){}};})();</script><script data-goatcounter="https://gonggi-cut.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
+</script><div style="text-align:center;color:#9ca3af;font-size:11px;padding:10px 0 80px">업데이트 2026-12-09 18:08</div><script>(function(){var n=document.getElementById("pubNote"),x=document.getElementById("pubNoteX");if(!n)return;try{if(localStorage.getItem("pubNoteClosed")==="1"){n.style.display="none";return;}}catch(e){}x.onclick=function(){n.style.display="none";try{localStorage.setItem("pubNoteClosed","1");}catch(e){}};})();</script><script data-goatcounter="https://gonggi-cut.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
